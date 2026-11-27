@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | UniTrack{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h1 class="page-heading">Welcome, {{ user.username }}!</h1>
+    <p class="page-description">
+        Here's what's happening with your studies.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-label">Total Courses</div>
+            <div class="stat-value blue">{{ total_courses }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-label">Total Assignments</div>
+            <div class="stat-value">{{ total_assignments }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-label">Pending Assignments</div>
+            <div class="stat-value orange">{{ pending_assignments }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-label">Completed Assignments</div>
+            <div class="stat-value green">{{ completed_assignments }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-label">Overdue Assignments</div>
+            <div class="stat-value red">{{ overdue_assignments }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-label">Completion Rate</div>
+            <div class="stat-value green">
+                {{ completion_percentage }}%
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Assignment Progress</h5>
+        <span class="fw-bold text-success">
+            {{ completion_percentage }}%
+        </span>
+    </div>
+
+    <div class="progress" style="height: 12px;">
+        <div class="progress-bar bg-success"
+             role="progressbar"
+             style="width: {{ completion_percentage }}%;"
+             aria-valuenow="{{ completion_percentage }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3 mb-0">
+        {{ completed_assignments }} of
+        {{ total_assignments }} assignments completed
+    </p>
+
+</div>
+
+<div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Upcoming Deadlines</h5>
+        <a href="{% url 'assignment_list' %}"
+           class="btn btn-sm btn-outline-primary">
+            All Assignments
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Course</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for assignment in upcoming_assignments %}
+                <tr>
+                    <td class="fw-semibold">
+                        {{ assignment.title }}
+                    </td>
+                    <td>{{ assignment.course.name }}</td>
+                    <td>{{ assignment.due_date }}</td>
+                    <td>{{ assignment.get_priority_display }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-muted py-4">
+                        No upcoming deadlines. You're all caught up!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="content-card">
+    <h5 class="fw-bold mb-3">Quick Access</h5>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a href="{% url 'course_list' %}" class="btn btn-primary">
+            My Courses
+        </a>
+
+        <a href="{% url 'assignment_list' %}" class="btn btn-primary">
+            Assignments
+        </a>
+
+        <a href="{% url 'planner_list' %}" class="btn btn-primary">
+            Study Planner
+        </a>
+
+        <a href="{% url 'gpa_calculator' %}" class="btn btn-primary">
+            GPA Calculator
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

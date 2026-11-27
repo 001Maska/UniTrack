@@ -1,0 +1,61 @@
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from .models import Course
+from .forms import CourseForm
+
+
+@login_required
+def course_list(request):
+    courses = Course.objects.filter(user=request.user)
+    return render(request, "courses/course_list.html", {
+        "courses": courses
+    })
+
+
+@login_required
+def course_add(request):
+    form = CourseForm(request.POST if request.method == "POST" else None)
+
+    if request.method == "POST" and form.is_valid():
+        course = form.save(commit=False)
+        course.user = request.user
+        course.save()
+        return redirect("course_list")
+
+    return render(request, "courses/course_form.html", {
+        "form": form,
+        "title": "Add Course"
+    })
+
+
+@login_required
+def course_edit(request, pk):
+    course = get_object_or_404(Course, pk=pk, user=request.user)
+
+    form = CourseForm(
+        request.POST if request.method == "POST" else None,
+        instance=course
+    )
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("course_list")
+
+    return render(request, "courses/course_form.html", {
+        "form": form,
+        "title": "Edit Course"
+    })
+
+
+@login_required
+def course_delete(request, pk):
+    course = get_object_or_404(Course, pk=pk, user=request.user)
+
+    if request.method == "POST":
+        course.delete()
+        return redirect("course_list")
+
+    return render(request, "courses/course_delete.html", {
+        "course": course
+    })

@@ -1,0 +1,84 @@
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from .models import Assignment
+from .forms import AssignmentForm
+
+
+@login_required
+def assignment_list(request):
+    assignments = Assignment.objects.filter(
+        course__user=request.user
+    ).order_by("is_completed", "due_date")
+
+    return render(request, "assignments/assignment_list.html", {
+        "assignments": assignments
+    })
+
+
+@login_required
+def assignment_add(request):
+    form = AssignmentForm(
+        request.POST if request.method == "POST" else None,
+        user=request.user
+    )
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("assignment_list")
+
+    return render(request, "assignments/assignment_form.html", {
+        "form": form,
+        "title": "Add Assignment"
+    })
+
+
+@login_required
+def assignment_edit(request, pk):
+    assignment = get_object_or_404(
+        Assignment, pk=pk, course__user=request.user
+    )
+
+    form = AssignmentForm(
+        request.POST if request.method == "POST" else None,
+        instance=assignment,
+        user=request.user
+    )
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("assignment_list")
+
+    return render(request, "assignments/assignment_form.html", {
+        "form": form,
+        "title": "Edit Assignment"
+    })
+
+
+@login_required
+def assignment_delete(request, pk):
+    assignment = get_object_or_404(
+        Assignment, pk=pk, course__user=request.user
+    )
+
+    if request.method == "POST":
+        assignment.delete()
+        return redirect("assignment_list")
+
+    return render(request, "assignments/assignment_delete.html", {
+        "assignment": assignment
+    })
+
+
+@login_required
+@require_POST
+def assignment_toggle(request, pk):
+    assignment = get_object_or_404(
+        Assignment, pk=pk, course__user=request.user
+    )
+
+    assignment.is_completed = not assignment.is_completed
+    assignment.save()
+
+    return redirect("assignment_list")

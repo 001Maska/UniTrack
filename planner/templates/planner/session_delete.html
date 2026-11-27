@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Study Session | UniTrack{% endblock %}
+
+{% block content %}
+
+<div class="content-card form-card">
+
+    <h1 class="page-heading text-danger">Delete Study Session</h1>
+
+    <p class="mt-3">
+        Delete your
+        <strong>{{ session.course.name }}</strong>
+        study session on
+        <strong>{{ session.get_day_of_week_display }}</strong>?
+    </p>
+
+    <p class="page-description">
+        {{ session.start_time|time:"H:i" }} –
+        {{ session.end_time|time:"H:i" }}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="action-group mt-4">
+            <button type="submit" class="btn btn-danger">
+                Yes, Delete Session
+            </button>
+
+            <a href="{% url 'planner_list' %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

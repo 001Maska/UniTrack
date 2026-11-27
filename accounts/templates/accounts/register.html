@@ -1,0 +1,33 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register | UniTrack{% endblock %}
+
+{% block content %}
+
+<div class="content-card form-card">
+
+    <h1 class="page-heading">Create Your Account</h1>
+
+    <p class="page-description">
+        Start organizing your academic life with UniTrack.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary w-100 mt-3">
+            Create Account
+        </button>
+    </form>
+
+    <p class="text-center text-muted mt-4 mb-0">
+        Already registered?
+        <a href="{% url 'login' %}">Sign in</a>
+    </p>
+
+</div>
+
+{% endblock %}

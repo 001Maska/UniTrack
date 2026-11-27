@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Courses | UniTrack{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-heading">My Courses</h1>
+        <p class="page-description mb-0">
+            Organize and manage your academic courses.
+        </p>
+    </div>
+
+    <a href="{% url 'course_add' %}" class="btn btn-primary">
+        + Add Course
+    </a>
+</div>
+
+<div class="row g-3">
+
+    {% for course in courses %}
+
+    <div class="col-lg-4 col-md-6">
+        <div class="item-card d-flex flex-column">
+
+            <h3 class="item-title">{{ course.name }}</h3>
+
+            <p class="item-meta">{{ course.code }}</p>
+
+            <hr>
+
+            <p><strong>Instructor:</strong>
+                {{ course.instructor|default:"Not specified" }}
+            </p>
+
+            <p><strong>Credits:</strong> {{ course.credits }}</p>
+            <p><strong>Semester:</strong> {{ course.semester }}</p>
+
+            <div class="action-group mt-auto pt-3">
+
+                <a href="{% url 'course_edit' course.pk %}"
+                   class="btn btn-outline-primary btn-sm">
+                    Edit
+                </a>
+
+                <a href="{% url 'course_delete' course.pk %}"
+                   class="btn btn-outline-danger btn-sm">
+                    Delete
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    {% empty %}
+
+    <div class="col-12">
+        <div class="empty-state">
+            <h4>No courses yet</h4>
+            <p>Add your first course to start using UniTrack.</p>
+
+            <a href="{% url 'course_add' %}" class="btn btn-primary">
+                Add Your First Course
+            </a>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
