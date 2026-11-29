@@ -63,3 +63,23 @@ class CourseSecurityTests(TestCase):
         self.assertTrue(
             Course.objects.filter(pk=self.course.pk).exists()
         )
+
+    def test_owner_can_add_course(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("course_add"),
+            {
+                "name": "Software Engineering",
+                "code": "SE301",
+                "instructor": "Dr. Smith",
+                "credits": 4,
+                "semester": "Fall 2026",
+            }
+        )
+
+        self.assertRedirects(response, reverse("course_list"))
+
+        course = Course.objects.get(code="SE301")
+        self.assertEqual(course.user, self.owner)
+        self.assertEqual(course.name, "Software Engineering")

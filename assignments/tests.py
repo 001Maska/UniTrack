@@ -91,3 +91,28 @@ class AssignmentSecurityTests(TestCase):
                 title="Unauthorized Assignment"
             ).exists()
         )
+
+    def test_other_user_cannot_delete_assignment(self):
+        self.client.force_login(self.other)
+
+        response = self.client.post(
+            reverse("assignment_delete", args=[self.assignment.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(
+            Assignment.objects.filter(pk=self.assignment.pk).exists()
+        )
+
+    def test_owner_can_toggle_completion_and_back(self):
+        self.client.force_login(self.owner)
+        url = reverse("assignment_toggle", args=[self.assignment.pk])
+
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse("assignment_list"))
+        self.assignment.refresh_from_db()
+        self.assertTrue(self.assignment.is_completed)
+
+        self.client.post(url)
+        self.assignment.refresh_from_db()
+        self.assertFalse(self.assignment.is_completed)
