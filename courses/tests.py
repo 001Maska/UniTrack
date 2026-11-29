@@ -1,8 +1,12 @@
 
+from datetime import timedelta
+
 from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
+from django.utils import timezone
 
+from assignments.models import Assignment
 from courses.models import Course
 
 
@@ -83,3 +87,65 @@ class CourseSecurityTests(TestCase):
         course = Course.objects.get(code="SE301")
         self.assertEqual(course.user, self.owner)
         self.assertEqual(course.name, "Software Engineering")
+
+
+class CourseListContextTests(TestCase):
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="listowner",
+            password="TestPass123!"
+        )
+
+        self.other = User.objects.create_user(
+            username="listother",
+            password="TestPass456!"
+        )
+
+        self.algorithms = Course.objects.create(
+            user=self.owner, name="Algorithms", code="CS201",
+            credits=4, semester="Fall 2026"
+        )
+
+        self.physics = Course.objects.create(
+            user=self.owner, name="Physics", code="PH101",
+            credits=3, semester="Fall 2026"
+        )
+
+        self.other_course = Course.objects.create(
+            user=self.other, name="Other Course", code="OT101",
+            credits=5, semester="Fall 2026"
+        )
+
+        due = timezone.localdate() + timedelta(days=5)
+
+        Assignment.objects.create(
+            course=self.algorithms, title="Open 1", due_date=due
+        )
+        Assignment.objects.create(
+            course=self.algorithms, title="Open 2", due_date=due
+        )
+        Assignment.objects.create(
+            course=self.algorithms, title="Done", due_date=due,
+            is_completed=True
+        )
+        Assignment.objects.create(
+            course=self.other_course, title="Not mine", due_date=due
+        )
+
+        self.client.force_login(self.owner)
+
+    def test_pending_count_per_course(self):
+        response = self.client.get(reverse("course_list"))
+
+        counts = {
+            course.code: course.pending_count
+            for course in response.context["courses"]
+        }
+
+        self.assertEqual(counts, {"CS201": 2, "PH101": 0})
+
+    def test_total_credits_only_counts_own_courses(self):
+        response = self.client.get(reverse("course_list"))
+
+        self.assertEqual(response.context["total_credits"], 7)

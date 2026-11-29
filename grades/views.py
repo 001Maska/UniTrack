@@ -5,17 +5,15 @@ from django.contrib import messages
 
 from courses.models import Course
 from .models import Grade
+from .utils import calculate_gpa
 
 
 @login_required
 def gpa_calculator(request):
 
-    courses = list(
-        Course.objects.filter(user=request.user)
-        .order_by("semester", "name")
-    )
-
     if request.method == "POST":
+
+        courses = Course.objects.filter(user=request.user)
 
         for course in courses:
 
@@ -39,18 +37,11 @@ def gpa_calculator(request):
 
         return redirect("gpa_calculator")
 
-    grades = Grade.objects.filter(
-        course__user=request.user
-    ).select_related("course")
+    gpa = calculate_gpa(request.user)
 
-    grade_map = {
-        grade.course_id: grade
-        for grade in grades
-    }
+    courses = gpa["courses"]
+    grade_map = gpa["grade_map"]
 
-    total_credits = 0
-    total_weighted_points = 0
-    semester_stats = {}
     course_rows = []
 
     for course in courses:
@@ -63,45 +54,17 @@ def gpa_calculator(request):
             "grade_points": grade.grade_points if grade else None,
         })
 
-        if grade is None:
-            continue
-
-        total_credits += course.credits
-        total_weighted_points += grade.weighted_points
-
-        semester = course.semester
-
-        if semester not in semester_stats:
-            semester_stats[semester] = {
-                "credits": 0,
-                "points": 0,
-            }
-
-        semester_stats[semester]["credits"] += course.credits
-
-        semester_stats[semester]["points"] += (
-            grade.weighted_points
-        )
-
-    cumulative_gpa = (
-        total_weighted_points / total_credits
-        if total_credits > 0 else 0
-    )
-
-    for semester, stats in semester_stats.items():
-
-        stats["gpa"] = (
-            stats["points"] / stats["credits"]
-            if stats["credits"] > 0 else 0
-        )
-
     context = {
         "course_rows": course_rows,
         "grade_choices": Grade.GRADE_CHOICES,
-        "cumulative_gpa": cumulative_gpa,
-        "total_credits": total_credits,
+        "cumulative_gpa": gpa["cumulative_gpa"],
+        "total_credits": gpa["total_credits"],
         "graded_courses": len(grade_map),
-        "semester_stats": semester_stats,
+        "semester_stats": gpa["semester_stats"],
+        "registered_credits": sum(
+            course.credits for course in courses
+        ),
+        "course_count": len(courses),
     }
 
     return render(

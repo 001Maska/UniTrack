@@ -145,3 +145,17 @@ class GPACalculatorTests(TestCase):
             ).letter_grade,
             "AA"
         )
+
+    def test_registered_credits_and_course_count(self):
+        Grade.objects.create(
+            course=self.course1,
+            letter_grade="AA"
+        )
+
+        response = self.client.get(
+            reverse("gpa_calculator")
+        )
+
+        self.assertEqual(response.context["registered_credits"], 7)
+        self.assertEqual(response.context["course_count"], 2)
+        self.assertEqual(response.context["graded_courses"], 1)

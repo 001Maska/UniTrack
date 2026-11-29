@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.utils import timezone
 from .models import StudySession
 from .forms import StudySessionForm
 
@@ -41,6 +42,9 @@ def planner_list(request):
         "weekly_schedule": weekly_schedule,
         "total_sessions": len(sessions),
         "total_hours": round(total_minutes / 60, 2),
+        "today_name": dict(StudySession.DAY_CHOICES)[
+            timezone.localdate().isoweekday()
+        ],
     }
 
     return render(request, "planner/planner_list.html", context)
