@@ -104,3 +104,33 @@ class DashboardTests(TestCase):
         )
 
         self.assertNotContains(response, "Private Course")
+
+    def test_overdue_assignment_is_counted(self):
+        Assignment.objects.create(
+            course=self.course,
+            title="Late Task",
+            due_date=timezone.localdate() - timedelta(days=1)
+        )
+
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(
+            response.context["overdue_assignments"], 1
+        )
+
+    def test_assignment_due_in_three_days_is_upcoming(self):
+        assignment = Assignment.objects.create(
+            course=self.course,
+            title="Soon Task",
+            due_date=timezone.localdate() + timedelta(days=3)
+        )
+
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertIn(
+            assignment, response.context["upcoming_assignments"]
+        )

@@ -69,6 +69,16 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 Copy the generated value into `.env`, replacing `your-generated-secret-key`.
 
+Optionally, you can also set these (local development needs neither):
+
+```dotenv
+# Defaults to True. Set to False in production.
+DJANGO_DEBUG=True
+# Comma-separated list of host names, e.g. unitrack.example.com,www.unitrack.example.com
+# Leave unset locally: with DEBUG on, Django allows 127.0.0.1 and localhost.
+DJANGO_ALLOWED_HOSTS=
+```
+
 Do not upload `.env` to GitHub or share your secret key.
 
 ### 6. Initialize the database
@@ -105,6 +115,8 @@ You should be able to access:
 - Study Planner: http://127.0.0.1:8000/planner/
 - GPA Calculator: http://127.0.0.1:8000/grades/
 
+The GPA Calculator was added through approved change request CR-01.
+
 ### 9. Run the tests
 
 Stop the server using Ctrl + C, then run:
@@ -114,7 +126,7 @@ python manage.py check
 python manage.py test
 ```
 
-The existing project has 18 automated tests, all of which passed on the original development machine.
+The project has 41 automated tests, all of which should pass.
 
 ### 10. Working together through GitHub
 
