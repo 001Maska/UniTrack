@@ -19,7 +19,7 @@ Usage: {% include "includes/form_fields.html" with form=form %}
     {{ field }}
 
     {% if field.help_text %}
-    <div class="ut-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>
+    <div class="ut-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
     {% endif %}
 
     {% for error in field.errors %}
