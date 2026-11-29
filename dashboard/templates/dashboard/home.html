@@ -1,158 +1,135 @@
-
 {% extends "base.html" %}
 
 {% block title %}Dashboard | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h1 class="page-heading">Welcome, {{ user.username }}!</h1>
-    <p class="page-description">
-        Here's what's happening with your studies.
-    </p>
-</div>
-
-<div class="row g-3 mb-4">
-
-    <div class="col-md-4 col-sm-6">
-        <div class="stat-card">
-            <div class="stat-label">Total Courses</div>
-            <div class="stat-value blue">{{ total_courses }}</div>
-        </div>
+<header class="ut-page-header">
+    <div>
+        <p class="ut-page-header__eyebrow">{% now "l, j F" %}</p>
+        <h1>Welcome back, {{ user.username }}</h1>
     </div>
 
-    <div class="col-md-4 col-sm-6">
-        <div class="stat-card">
-            <div class="stat-label">Total Assignments</div>
-            <div class="stat-value">{{ total_assignments }}</div>
-        </div>
+    <div class="ut-page-header__actions">
+        <a href="{% url 'assignment_add' %}" class="ut-btn">+ Add assignment</a>
+    </div>
+</header>
+
+<section class="ut-stats" aria-label="Assignment summary">
+
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Pending</p>
+        <p class="ut-stat__value">{{ pending_assignments }}</p>
+        <p class="ut-stat__note">across {{ total_courses }} course{{ total_courses|pluralize }}</p>
     </div>
 
-    <div class="col-md-4 col-sm-6">
-        <div class="stat-card">
-            <div class="stat-label">Pending Assignments</div>
-            <div class="stat-value orange">{{ pending_assignments }}</div>
-        </div>
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Overdue</p>
+        <p class="ut-stat__value ut-stat__value--danger">{{ overdue_assignments }}</p>
+        <p class="ut-stat__note">need attention</p>
     </div>
 
-    <div class="col-md-4 col-sm-6">
-        <div class="stat-card">
-            <div class="stat-label">Completed Assignments</div>
-            <div class="stat-value green">{{ completed_assignments }}</div>
-        </div>
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Completed</p>
+        <p class="ut-stat__value">{{ completed_assignments }}</p>
+        <p class="ut-stat__note">of {{ total_assignments }} assignment{{ total_assignments|pluralize }}</p>
     </div>
 
-    <div class="col-md-4 col-sm-6">
-        <div class="stat-card">
-            <div class="stat-label">Overdue Assignments</div>
-            <div class="stat-value red">{{ overdue_assignments }}</div>
-        </div>
-    </div>
-
-    <div class="col-md-4 col-sm-6">
-        <div class="stat-card">
-            <div class="stat-label">Completion Rate</div>
-            <div class="stat-value green">
-                {{ completion_percentage }}%
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<div class="content-card mb-4">
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Assignment Progress</h5>
-        <span class="fw-bold text-success">
-            {{ completion_percentage }}%
-        </span>
-    </div>
-
-    <div class="progress" style="height: 12px;">
-        <div class="progress-bar bg-success"
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label" id="completion-label">Completion</p>
+        <p class="ut-stat__value ut-stat__value--accent">{{ completion_percentage }}%</p>
+        <div class="ut-progress"
              role="progressbar"
-             style="width: {{ completion_percentage }}%;"
+             aria-labelledby="completion-label"
              aria-valuenow="{{ completion_percentage }}"
              aria-valuemin="0"
              aria-valuemax="100">
+            <div class="ut-progress__bar" style="width: {{ completion_percentage }}%;"></div>
         </div>
     </div>
 
-    <p class="text-muted small mt-3 mb-0">
-        {{ completed_assignments }} of
-        {{ total_assignments }} assignments completed
-    </p>
+</section>
 
-</div>
+<div class="ut-dash-grid">
 
-<div class="content-card mb-4">
+    <section class="ut-card" aria-labelledby="upcoming-title">
+        <div class="ut-card__head">
+            <div>
+                <h2 id="upcoming-title">Upcoming deadlines</h2>
+                <p class="ut-card__subtitle">Next 7 days</p>
+            </div>
+            <a href="{% url 'assignment_list' %}" class="ut-card__link">All assignments</a>
+        </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Upcoming Deadlines</h5>
-        <a href="{% url 'assignment_list' %}"
-           class="btn btn-sm btn-outline-primary">
-            All Assignments
-        </a>
+        <ul class="ut-list">
+            {% for assignment in upcoming_assignments %}
+            <li class="ut-list__row ut-deadline">
+                <div class="ut-deadline__main">
+                    <div class="ut-strong">{{ assignment.title }}</div>
+                    <div class="ut-muted ut-small">{{ assignment.course.name }}</div>
+                </div>
+
+                <div class="ut-deadline__due">
+                    {% if assignment.due_date == today %}
+                        <span class="ut-text-danger ut-strong">Today</span>
+                    {% elif assignment.due_date == tomorrow %}
+                        <span class="ut-text-danger ut-strong">Tomorrow</span>
+                    {% else %}
+                        {{ assignment.due_date|date:"D, j M" }}
+                    {% endif %}
+                </div>
+
+                <div class="ut-deadline__priority">
+                    <span class="ut-pill ut-pill--{{ assignment.priority }}">{{ assignment.get_priority_display }}</span>
+                </div>
+            </li>
+            {% empty %}
+            <li class="ut-list__empty">No upcoming deadlines. You're all caught up!</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <div class="ut-dash-side">
+
+        <section class="ut-card" aria-labelledby="today-title">
+            <div class="ut-card__head">
+                <div>
+                    <h2 id="today-title">Today's study plan</h2>
+                    <p class="ut-card__subtitle">
+                        {{ today_sessions|length }} session{{ today_sessions|length|pluralize }} · {{ today_hours|floatformat:"-2" }} h
+                    </p>
+                </div>
+            </div>
+
+            {% for session in today_sessions %}
+            <div class="ut-session">
+                <div class="ut-session__time">
+                    {{ session.start_time|time:"H:i" }} – {{ session.end_time|time:"H:i" }}
+                </div>
+                <div class="ut-strong">{{ session.course.name }}</div>
+                <div class="ut-muted ut-small">{{ session.topic }}</div>
+            </div>
+            {% empty %}
+            <p class="ut-muted mb-1">No study sessions today</p>
+            <a href="{% url 'planner_list' %}" class="ut-card__link">Open study planner</a>
+            {% endfor %}
+        </section>
+
+        <section class="ut-card ut-card--dark ut-stat" aria-labelledby="gpa-title">
+            <h2 id="gpa-title" class="ut-stat__label">Cumulative GPA</h2>
+
+            {% if has_grades %}
+            <p class="ut-stat__value">{{ cumulative_gpa|floatformat:2 }}</p>
+            <p class="ut-stat__note">out of 4.00 · {{ gpa_credits }} graded credit{{ gpa_credits|pluralize }}</p>
+            {% else %}
+            <p class="ut-stat__value ut-stat__value--empty">No grades yet</p>
+            {% endif %}
+
+            <a href="{% url 'gpa_calculator' %}" class="ut-card__link d-inline-block mt-3">Open GPA calculator</a>
+        </section>
+
     </div>
 
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>Assignment</th>
-                    <th>Course</th>
-                    <th>Due Date</th>
-                    <th>Priority</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for assignment in upcoming_assignments %}
-                <tr>
-                    <td class="fw-semibold">
-                        {{ assignment.title }}
-                    </td>
-                    <td>{{ assignment.course.name }}</td>
-                    <td>{{ assignment.due_date }}</td>
-                    <td>{{ assignment.get_priority_display }}</td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="text-muted py-4">
-                        No upcoming deadlines. You're all caught up!
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-</div>
-
-<div class="content-card">
-    <h5 class="fw-bold mb-3">Quick Access</h5>
-
-    <div class="d-flex flex-wrap gap-2">
-
-        <a href="{% url 'course_list' %}" class="btn btn-primary">
-            My Courses
-        </a>
-
-        <a href="{% url 'assignment_list' %}" class="btn btn-primary">
-            Assignments
-        </a>
-
-        <a href="{% url 'planner_list' %}" class="btn btn-primary">
-            Study Planner
-        </a>
-
-        <a href="{% url 'gpa_calculator' %}" class="btn btn-primary">
-            GPA Calculator
-        </a>
-
-    </div>
 </div>
 
 {% endblock %}

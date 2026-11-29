@@ -1,34 +1,23 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ title }} | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="content-card form-card">
+<div class="ut-card ut-form-card">
 
-    <h1 class="page-heading">{{ title }}</h1>
+    <h1>{{ title }}</h1>
+    <p class="ut-form-card__intro">Enter your university course information.</p>
 
-    <p class="page-description">
-        Enter your university course information.
-    </p>
-
-    <form method="POST">
+    <form method="POST" class="ut-form">
         {% csrf_token %}
 
-        {{ form.as_p }}
+        {% include "includes/form_fields.html" with form=form %}
 
-        <div class="action-group mt-4">
-            <button type="submit" class="btn btn-primary">
-                Save Course
-            </button>
-
-            <a href="{% url 'course_list' %}"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
+        <div class="ut-form__actions">
+            <button type="submit" class="ut-btn">Save course</button>
+            <a href="{% url 'course_list' %}" class="ut-btn ut-btn--outline">Cancel</a>
         </div>
-
     </form>
 
 </div>
