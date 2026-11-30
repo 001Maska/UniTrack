@@ -1,4 +1,5 @@
-from datetime import time
+from datetime import date, time
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -174,3 +175,23 @@ class StudyPlannerTests(TestCase):
         self.assertEqual(schedule["Monday"], [monday])
         self.assertEqual(schedule["Friday"], [friday])
         self.assertEqual(schedule["Tuesday"], [])
+
+
+class PlannerTodayTests(TestCase):
+
+    def test_today_name_matches_current_weekday(self):
+        user = User.objects.create_user(
+            username="todayuser",
+            password="TestPass123!"
+        )
+        self.client.force_login(user)
+
+        # 2026-12-02 is a Wednesday.
+        with patch(
+            "django.utils.timezone.localdate",
+            return_value=date(2026, 12, 2)
+        ):
+            response = self.client.get(reverse("planner_list"))
+
+        self.assertEqual(response.context["today_name"], "Wednesday")
+        self.assertIn("Wednesday", response.context["weekly_schedule"])

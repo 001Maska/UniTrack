@@ -1,115 +1,67 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>UniTrack | Study Planner</title>
+{% block title %}Study planner | UniTrack{% endblock %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+{% block content %}
 
-    <style>
-        body {
-            background-color: #f3f5f9;
-        }
-
-        .card {
-            border: none;
-            border-radius: 12px;
-        }
-
-        .study-session {
-            border-left: 4px solid #0d6efd;
-            background-color: #f1f6ff;
-            border-radius: 6px;
-        }
-    </style>
-</head>
-
-<body>
-
-<nav class="navbar navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/">UniTrack</a>
-        <a href="/" class="btn btn-outline-light">Dashboard</a>
-    </div>
-</nav>
-
-<main class="container py-5">
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-
-        <h2>Weekly Study Planner</h2>
-
-        <a href="{% url 'session_add' %}" class="btn btn-primary">
-            + Add Study Session
-        </a>
-
+<header class="ut-page-header">
+    <div>
+        <h1>Weekly study planner</h1>
+        <p class="ut-page-header__subtitle">Plan regular study time for each course.</p>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="ut-page-header__actions">
+        <a href="{% url 'session_add' %}" class="ut-btn">+ Add study session</a>
+    </div>
+</header>
 
-        <div class="col-md-6">
-            <div class="card shadow-sm p-4">
-                <p class="text-muted">Weekly Study Sessions</p>
-                <h2 class="text-primary">{{ total_sessions }}</h2>
+<section class="ut-stats ut-stats--2" aria-label="This week">
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Sessions this week</p>
+        <p class="ut-stat__value">{{ total_sessions }}</p>
+    </div>
+
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Study hours this week</p>
+        <p class="ut-stat__value ut-stat__value--accent">{{ total_hours }} h</p>
+    </div>
+</section>
+
+<div class="ut-week-scroll">
+    <div class="ut-week">
+
+        {% for day, sessions in weekly_schedule.items %}
+        <section class="ut-day{% if day == today_name %} ut-day--today{% endif %}"
+                 aria-labelledby="day-{{ forloop.counter }}">
+
+            <h2 class="ut-day__head" id="day-{{ forloop.counter }}">
+                {{ day }}{% if day == today_name %}<span class="visually-hidden"> (today)</span>{% endif %}
+            </h2>
+
+            <div class="ut-day__body">
+                {% for session in sessions %}
+                <a href="{% url 'session_edit' session.pk %}"
+                   class="ut-slot"
+                   data-tint="{{ session.course_id|stringformat:'d'|slice:'-1:' }}">
+                    <span class="ut-slot__time">
+                        {{ session.start_time|time:"H:i" }} – {{ session.end_time|time:"H:i" }}
+                    </span>
+                    <span class="ut-slot__course">{{ session.course.name }}</span>
+                    <span class="ut-slot__topic">{{ session.topic }}</span>
+                </a>
+                {% empty %}
+                <p class="ut-day__empty">No sessions</p>
+                {% endfor %}
             </div>
-        </div>
 
-        <div class="col-md-6">
-            <div class="card shadow-sm p-4">
-                <p class="text-muted">Weekly Study Hours</p>
-                <h2 class="text-success">{{ total_hours }} h</h2>
-            </div>
-        </div>
-
-    </div>
-
-    {% for day, sessions in weekly_schedule.items %}
-
-    <div class="card shadow-sm p-4 mb-3">
-
-        <h4 class="mb-3">{{ day }}</h4>
-
-        {% for session in sessions %}
-
-        <div class="study-session p-3 mb-2">
-
-            <p class="text-primary fw-bold mb-1">
-                {{ session.start_time|time:"H:i" }} -
-                {{ session.end_time|time:"H:i" }}
-            </p>
-
-            <h5>{{ session.course.name }}</h5>
-
-            <p>{{ session.topic }}</p>
-
-            <a href="{% url 'session_edit' session.pk %}"
-               class="btn btn-sm btn-outline-primary">
-                Edit
-            </a>
-
-            <a href="{% url 'session_delete' session.pk %}"
-               class="btn btn-sm btn-outline-danger">
-                Delete
-            </a>
-
-        </div>
-
-        {% empty %}
-
-        <p class="text-muted mb-0">
-            No study sessions scheduled.
-        </p>
-
+        </section>
         {% endfor %}
 
     </div>
+</div>
 
-    {% endfor %}
+<p class="ut-table-note">
+    Select a session to edit or delete it. Overlapping sessions on the same day are not allowed.
+</p>
 
-</main>
-
-</body>
-</html>
+{% endblock %}

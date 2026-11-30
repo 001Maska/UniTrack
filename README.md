@@ -117,6 +117,8 @@ You should be able to access:
 
 The GPA Calculator was added through approved change request CR-01.
 
+The user interface follows the "Calm Workspace" design (navy sidebar, Inter and Space Grotesk fonts, shared `ut-` styles in `dashboard/static/dashboard/style.css`).
+
 ### 9. Run the tests
 
 Stop the server using Ctrl + C, then run:
@@ -126,7 +128,7 @@ python manage.py check
 python manage.py test
 ```
 
-The project has 41 automated tests, all of which should pass.
+The project has 50 automated tests, all of which should pass.
 
 ### 10. Working together through GitHub
 

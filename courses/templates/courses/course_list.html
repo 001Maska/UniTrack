@@ -1,74 +1,71 @@
-
 {% extends "base.html" %}
 
-{% block title %}My Courses | UniTrack{% endblock %}
+{% block title %}My courses | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
+<header class="ut-page-header">
     <div>
-        <h1 class="page-heading">My Courses</h1>
-        <p class="page-description mb-0">
-            Organize and manage your academic courses.
+        <h1>My courses</h1>
+        <p class="ut-page-header__subtitle">
+            {{ courses|length }} course{{ courses|length|pluralize }} · {{ total_credits }} credit{{ total_credits|pluralize }}
         </p>
     </div>
 
-    <a href="{% url 'course_add' %}" class="btn btn-primary">
-        + Add Course
-    </a>
-</div>
+    <div class="ut-page-header__actions">
+        <a href="{% url 'course_add' %}" class="ut-btn">+ Add course</a>
+    </div>
+</header>
 
-<div class="row g-3">
+{% if courses %}
+<ul class="ut-course-grid">
 
     {% for course in courses %}
+    <li class="ut-card ut-course">
 
-    <div class="col-lg-4 col-md-6">
-        <div class="item-card d-flex flex-column">
+        <span class="ut-course__code" data-tint="{% cycle '0' '1' '2' '3' '4' %}">{{ course.code }}</span>
 
-            <h3 class="item-title">{{ course.name }}</h3>
+        <h2 class="ut-course__name">{{ course.name }}</h2>
+        <p class="ut-muted mb-0">{{ course.instructor|default:"Not specified" }}</p>
 
-            <p class="item-meta">{{ course.code }}</p>
-
-            <hr>
-
-            <p><strong>Instructor:</strong>
-                {{ course.instructor|default:"Not specified" }}
-            </p>
-
-            <p><strong>Credits:</strong> {{ course.credits }}</p>
-            <p><strong>Semester:</strong> {{ course.semester }}</p>
-
-            <div class="action-group mt-auto pt-3">
-
-                <a href="{% url 'course_edit' course.pk %}"
-                   class="btn btn-outline-primary btn-sm">
-                    Edit
-                </a>
-
-                <a href="{% url 'course_delete' course.pk %}"
-                   class="btn btn-outline-danger btn-sm">
-                    Delete
-                </a>
-
+        <dl class="ut-course__facts">
+            <div>
+                <dt>Credits</dt>
+                <dd>{{ course.credits }}</dd>
             </div>
-        </div>
-    </div>
+            <div>
+                <dt>Semester</dt>
+                <dd>{{ course.semester }}</dd>
+            </div>
+            <div>
+                <dt>Pending</dt>
+                <dd>{{ course.pending_count }}</dd>
+            </div>
+        </dl>
 
-    {% empty %}
-
-    <div class="col-12">
-        <div class="empty-state">
-            <h4>No courses yet</h4>
-            <p>Add your first course to start using UniTrack.</p>
-
-            <a href="{% url 'course_add' %}" class="btn btn-primary">
-                Add Your First Course
+        <div class="ut-row-actions">
+            <a href="{% url 'course_edit' course.pk %}" class="ut-btn ut-btn--outline ut-btn--sm">
+                Edit<span class="visually-hidden"> {{ course.name }}</span>
+            </a>
+            <a href="{% url 'course_delete' course.pk %}" class="ut-link-danger">
+                Delete<span class="visually-hidden"> {{ course.name }}</span>
             </a>
         </div>
-    </div>
 
+    </li>
     {% endfor %}
 
+    <li class="ut-course-grid__add">
+        <a href="{% url 'course_add' %}" class="ut-add-card">+ Add another course</a>
+    </li>
+
+</ul>
+{% else %}
+<div class="ut-empty">
+    <h2>No courses yet</h2>
+    <p>Add your first course to start using UniTrack.</p>
+    <a href="{% url 'course_add' %}" class="ut-btn">Add your first course</a>
 </div>
+{% endif %}
 
 {% endblock %}

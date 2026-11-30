@@ -1,15 +1,29 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q, Sum
 from .models import Course
 from .forms import CourseForm
 
 
 @login_required
 def course_list(request):
-    courses = Course.objects.filter(user=request.user)
+    user_courses = Course.objects.filter(user=request.user)
+
+    courses = user_courses.annotate(
+        pending_count=Count(
+            "assignment",
+            filter=Q(assignment__is_completed=False)
+        )
+    )
+
+    total_credits = (
+        user_courses.aggregate(total=Sum("credits"))["total"] or 0
+    )
+
     return render(request, "courses/course_list.html", {
-        "courses": courses
+        "courses": courses,
+        "total_credits": total_credits,
     })
 
 

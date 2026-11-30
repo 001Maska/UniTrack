@@ -1,32 +1,34 @@
-
 {% extends "base.html" %}
 
 {% block title %}Register | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="content-card form-card">
+<div class="ut-auth-wrap">
 
-    <h1 class="page-heading">Create Your Account</h1>
+    <a href="{% url 'home' %}" class="ut-auth-brand">
+        <span class="ut-brand__mark" aria-hidden="true">U</span>
+        <span class="ut-brand__name">UniTrack</span>
+    </a>
 
-    <p class="page-description">
-        Start organizing your academic life with UniTrack.
-    </p>
+    <div class="ut-card ut-form-card ut-form-card--narrow">
 
-    <form method="POST">
-        {% csrf_token %}
+        <h1>Create your account</h1>
+        <p class="ut-form-card__intro">Start organizing your academic life with UniTrack.</p>
 
-        {{ form.as_p }}
+        <form method="POST" class="ut-form">
+            {% csrf_token %}
 
-        <button type="submit" class="btn btn-primary w-100 mt-3">
-            Create Account
-        </button>
-    </form>
+            {% include "includes/form_fields.html" with form=form %}
 
-    <p class="text-center text-muted mt-4 mb-0">
-        Already registered?
-        <a href="{% url 'login' %}">Sign in</a>
-    </p>
+            <button type="submit" class="ut-btn ut-btn--block mt-2">Create account</button>
+        </form>
+
+        <p class="ut-muted text-center mt-4 mb-0">
+            Already registered? <a href="{% url 'login' %}">Sign in</a>
+        </p>
+
+    </div>
 
 </div>
 

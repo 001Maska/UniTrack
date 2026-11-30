@@ -1,171 +1,137 @@
-
 {% extends "base.html" %}
 
-{% block title %}GPA Calculator | UniTrack{% endblock %}
+{% block title %}GPA calculator | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
+<header class="ut-page-header">
     <div>
-        <h1 class="page-heading">GPA Calculator</h1>
-        <p class="page-description mb-0">
-            Monitor your academic performance.
+        <h1>GPA calculator</h1>
+        <p class="ut-page-header__subtitle">
+            Choose a final letter grade for each course. GPA is weighted by credits; ungraded courses are left out.
         </p>
     </div>
 
-    <a href="{% url 'course_add' %}"
-       class="btn btn-outline-primary">
-        + Add Course
-    </a>
-</div>
+    <div class="ut-page-header__actions">
+        <a href="{% url 'course_add' %}" class="ut-btn ut-btn--outline">+ Add course</a>
+    </div>
+</header>
 
-<div class="row g-3 mb-4">
+<section class="ut-stats ut-stats--3" aria-label="GPA summary">
 
-    <div class="col-md-4">
-        <div class="stat-card">
-            <div class="stat-label">Cumulative GPA</div>
-            <div class="stat-value green">
-                {{ cumulative_gpa|floatformat:2 }}
-            </div>
-            <p class="text-muted small mb-0">Out of 4.00</p>
-        </div>
+    <div class="ut-card ut-card--dark ut-stat">
+        <p class="ut-stat__label">Cumulative GPA</p>
+        <p class="ut-stat__value">{{ cumulative_gpa|floatformat:2 }}</p>
+        <p class="ut-stat__note">out of 4.00</p>
     </div>
 
-    <div class="col-md-4">
-        <div class="stat-card">
-            <div class="stat-label">Graded Credits</div>
-            <div class="stat-value blue">{{ total_credits }}</div>
-        </div>
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Graded credits</p>
+        <p class="ut-stat__value">{{ total_credits }}</p>
+        <p class="ut-stat__note">of {{ registered_credits }} registered</p>
     </div>
 
-    <div class="col-md-4">
-        <div class="stat-card">
-            <div class="stat-label">Graded Courses</div>
-            <div class="stat-value blue">{{ graded_courses }}</div>
-        </div>
+    <div class="ut-card ut-stat">
+        <p class="ut-stat__label">Graded courses</p>
+        <p class="ut-stat__value">{{ graded_courses }}</p>
+        <p class="ut-stat__note">of {{ course_count }} course{{ course_count|pluralize }}</p>
     </div>
 
-</div>
+</section>
 
-<div class="content-card mb-4">
+<form method="POST">
+    {% csrf_token %}
 
-    <h3 class="section-heading">Course Grades</h3>
+    <div class="ut-table ut-table--grades">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Credits</th>
+                    <th scope="col">Grade</th>
+                    <th scope="col">Points</th>
+                </tr>
+            </thead>
 
-    <p class="page-description">
-        Select a final letter grade for each registered course.
-    </p>
+            <tbody>
+                {% for row in course_rows %}
+                <tr>
+                    <td>
+                        <label for="grade_{{ row.course.pk }}" class="ut-strong d-block">{{ row.course.name }}</label>
+                        <div class="ut-muted ut-small">{{ row.course.code }} · {{ row.course.semester }}</div>
+                    </td>
 
-    <form method="POST">
-        {% csrf_token %}
+                    <td>{{ row.course.credits }}</td>
 
-        <div class="table-responsive">
-            <table class="table align-middle">
+                    <td class="ut-grade-cell">
+                        <select name="grade_{{ row.course.pk }}"
+                                id="grade_{{ row.course.pk }}"
+                                class="form-select">
 
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Semester</th>
-                        <th>Credits</th>
-                        <th>Grade</th>
-                        <th>Points</th>
-                    </tr>
-                </thead>
+                            <option value="">Not graded</option>
 
-                <tbody>
+                            {% for value, label in grade_choices %}
+                            <option value="{{ value }}"{% if row.letter_grade == value %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
 
-                    {% for row in course_rows %}
+                        </select>
+                    </td>
 
-                    <tr>
-                        <td class="fw-semibold">
-                            {{ row.course.name }}
-                        </td>
+                    <td>
+                        {% if row.letter_grade %}
+                            {{ row.grade_points|floatformat:2 }}
+                        {% else %}
+                            <span class="ut-muted" aria-hidden="true">–</span><span class="visually-hidden">Not graded</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="ut-muted">
+                        No courses available. Add a course to begin calculating your GPA.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-                        <td>{{ row.course.semester }}</td>
-                        <td>{{ row.course.credits }}</td>
-
-                        <td>
-                            <select name="grade_{{ row.course.pk }}"
-                                    class="form-select"
-                                    aria-label="Grade for {{ row.course.name }}">
-
-                                <option value="">Not graded</option>
-
-                                {% for value, label in grade_choices %}
-
-                                <option value="{{ value }}"
-                                    {% if row.letter_grade == value %}
-                                        selected
-                                    {% endif %}>
-                                    {{ label }}
-                                </option>
-
-                                {% endfor %}
-
-                            </select>
-                        </td>
-
-                        <td>
-                            {% if row.letter_grade %}
-                                {{ row.grade_points|floatformat:2 }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="5" class="text-muted py-4">
-                            No courses available.
-                            Add a course to begin calculating your GPA.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-            </table>
+        <div class="ut-table__footer">
+            <button type="submit" class="ut-btn">Save grades</button>
         </div>
-
-        <button type="submit" class="btn btn-primary">
-            Save Grades & Calculate GPA
-        </button>
-
-    </form>
-
-</div>
-
-<div class="content-card">
-
-    <h3 class="section-heading">Semester Performance</h3>
-
-    {% for semester, stats in semester_stats.items %}
-
-    <div class="border-bottom pb-3 mb-3">
-
-        <div class="d-flex justify-content-between gap-3">
-            <h5>{{ semester }}</h5>
-
-            <h5 class="text-success">
-                {{ stats.gpa|floatformat:2 }} / 4.00
-            </h5>
-        </div>
-
-        <p class="text-muted small mb-0">
-            Graded Credits: {{ stats.credits }}
-        </p>
-
     </div>
+</form>
 
-    {% empty %}
+<p class="ut-table-note">
+    Grade scale: AA 4.0 · BA 3.5 · BB 3.0 · CB 2.5 · CC 2.0 · DC 1.5 · DD 1.0 · FD 0.5 · FF 0.0
+</p>
 
-    <p class="text-muted">
-        Save grades to see your semester performance.
-    </p>
+<section class="mt-4" aria-labelledby="semester-title">
+    <h2 id="semester-title" class="mb-3">Semester performance</h2>
 
-    {% endfor %}
-
-</div>
+    {% if semester_stats %}
+    <div class="ut-table ut-table--compact">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Semester</th>
+                    <th scope="col">Graded credits</th>
+                    <th scope="col">GPA</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for semester, stats in semester_stats.items %}
+                <tr>
+                    <td class="ut-strong">{{ semester }}</td>
+                    <td>{{ stats.credits }}</td>
+                    <td>{{ stats.gpa|floatformat:2 }} / 4.00</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="ut-muted">Save grades to see your semester performance.</p>
+    {% endif %}
+</section>
 
 {% endblock %}

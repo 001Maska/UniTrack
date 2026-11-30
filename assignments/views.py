@@ -2,6 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.utils import timezone
 from .models import Assignment
 from .forms import AssignmentForm
 
@@ -12,8 +13,21 @@ def assignment_list(request):
         course__user=request.user
     ).order_by("is_completed", "due_date")
 
+    today = timezone.localdate()
+
+    # Matches the status pills: an incomplete assignment is either
+    # overdue (due before today) or pending, never both.
     return render(request, "assignments/assignment_list.html", {
-        "assignments": assignments
+        "assignments": assignments,
+        "pending_count": assignments.filter(
+            is_completed=False, due_date__gte=today
+        ).count(),
+        "overdue_count": assignments.filter(
+            is_completed=False, due_date__lt=today
+        ).count(),
+        "completed_count": assignments.filter(
+            is_completed=True
+        ).count(),
     })
 
 

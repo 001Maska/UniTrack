@@ -1,35 +1,27 @@
-
 {% extends "base.html" %}
 
-{% block title %}Delete Assignment | UniTrack{% endblock %}
+{% block title %}Delete assignment | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="content-card form-card">
+<div class="ut-card ut-form-card">
 
-    <h1 class="page-heading text-danger">Delete Assignment</h1>
+    <h1>Delete assignment</h1>
 
-    <p class="mt-3">
-        Are you sure you want to delete
-        <strong>{{ assignment.title }}</strong>?
+    <p class="mt-3 mb-2">
+        Are you sure you want to delete <strong>{{ assignment.title }}</strong>?
     </p>
 
-    <p class="page-description">
-        Course: {{ assignment.course.name }}
+    <p class="ut-muted">
+        Course: {{ assignment.course.name }}. This cannot be undone.
     </p>
 
     <form method="POST">
         {% csrf_token %}
 
-        <div class="action-group mt-4">
-            <button type="submit" class="btn btn-danger">
-                Yes, Delete Assignment
-            </button>
-
-            <a href="{% url 'assignment_list' %}"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
+        <div class="ut-form__actions">
+            <button type="submit" class="ut-btn ut-btn--danger">Delete</button>
+            <a href="{% url 'assignment_list' %}" class="ut-btn ut-btn--outline">Cancel</a>
         </div>
     </form>
 

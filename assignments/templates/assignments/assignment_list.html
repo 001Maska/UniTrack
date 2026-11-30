@@ -1,111 +1,105 @@
-
 {% extends "base.html" %}
 
 {% block title %}Assignments | UniTrack{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
+<header class="ut-page-header">
     <div>
-        <h1 class="page-heading">My Assignments</h1>
-        <p class="page-description mb-0">
-            Track deadlines, priorities, and completed work.
+        <h1>Assignments</h1>
+        <p class="ut-page-header__subtitle">
+            {{ pending_count }} pending · {{ overdue_count }} overdue · {{ completed_count }} completed
         </p>
     </div>
 
-    <a href="{% url 'assignment_add' %}" class="btn btn-primary">
-        + Add Assignment
-    </a>
-</div>
+    <div class="ut-page-header__actions">
+        <a href="{% url 'assignment_add' %}" class="ut-btn">+ Add assignment</a>
+    </div>
+</header>
 
-<div class="row g-3">
+{% if assignments %}
+<div class="ut-table ut-table--wide">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Assignment</th>
+                <th scope="col">Due</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+                <th scope="col"><span class="visually-hidden">Edit or delete</span></th>
+            </tr>
+        </thead>
 
-    {% for assignment in assignments %}
+        <tbody>
+            {% for assignment in assignments %}
+            <tr{% if assignment.is_completed %} class="is-done"{% endif %}>
 
-    <div class="col-lg-6">
-        <div class="item-card d-flex flex-column">
+                <td class="ut-assignment__cell">
+                    <div class="ut-assignment__title">{{ assignment.title }}</div>
+                    <div class="ut-muted ut-small">{{ assignment.course.name }}</div>
+                    {% if assignment.description %}
+                    <div class="ut-assignment__desc">{{ assignment.description|truncatechars:90 }}</div>
+                    {% endif %}
+                </td>
 
-            <div class="d-flex justify-content-between gap-2 mb-2">
-                <h3 class="item-title">{{ assignment.title }}</h3>
+                <td class="ut-nowrap{% if assignment.is_overdue %} ut-text-danger ut-strong{% endif %}">
+                    {{ assignment.due_date|date:"D, j M Y" }}
+                </td>
 
-                {% if assignment.priority == "high" %}
-                    <span class="badge bg-danger align-self-start">High</span>
-                {% elif assignment.priority == "medium" %}
-                    <span class="badge bg-warning text-dark align-self-start">
-                        Medium
-                    </span>
-                {% else %}
-                    <span class="badge bg-secondary align-self-start">Low</span>
-                {% endif %}
-            </div>
+                <td>
+                    <span class="ut-pill ut-pill--{{ assignment.priority }}">{{ assignment.get_priority_display }}</span>
+                </td>
 
-            <p class="item-meta">{{ assignment.course.name }}</p>
+                <td>
+                    {% if assignment.is_completed %}
+                        <span class="ut-pill ut-pill--done">Completed</span>
+                    {% elif assignment.is_overdue %}
+                        <span class="ut-pill ut-pill--overdue">Overdue</span>
+                    {% else %}
+                        <span class="ut-pill ut-pill--pending">Pending</span>
+                    {% endif %}
+                </td>
 
-            {% if assignment.description %}
-                <p>{{ assignment.description }}</p>
-            {% endif %}
-
-            <p class="mb-2">
-                <strong>Deadline:</strong>
-                {{ assignment.due_date|date:"M d, Y" }}
-            </p>
-
-            <div class="mb-3">
-                {% if assignment.is_completed %}
-                    <span class="badge bg-success">Completed</span>
-                {% elif assignment.is_overdue %}
-                    <span class="badge bg-danger">Overdue</span>
-                {% else %}
-                    <span class="badge bg-info text-dark">Pending</span>
-                {% endif %}
-            </div>
-
-            <div class="action-group mt-auto pt-3">
-
-                <a href="{% url 'assignment_edit' assignment.pk %}"
-                   class="btn btn-outline-primary btn-sm">
-                    Edit
-                </a>
-
-                <a href="{% url 'assignment_delete' assignment.pk %}"
-                   class="btn btn-outline-danger btn-sm">
-                    Delete
-                </a>
-
-                <form method="POST"
-                      action="{% url 'assignment_toggle' assignment.pk %}">
-                    {% csrf_token %}
-
-                    <button type="submit"
-                            class="btn btn-outline-success btn-sm">
+                <td>
+                    <form method="POST" action="{% url 'assignment_toggle' assignment.pk %}">
+                        {% csrf_token %}
                         {% if assignment.is_completed %}
-                            Reopen
+                        <button type="submit" class="ut-btn ut-btn--outline ut-btn--sm">
+                            Reopen<span class="visually-hidden"> {{ assignment.title }}</span>
+                        </button>
                         {% else %}
-                            Mark Complete
+                        <button type="submit" class="ut-btn ut-btn--sm">
+                            Mark complete<span class="visually-hidden"> {{ assignment.title }}</span>
+                        </button>
                         {% endif %}
-                    </button>
-                </form>
+                    </form>
+                </td>
 
-            </div>
+                <td>
+                    <div class="ut-row-actions ut-nowrap">
+                        <a href="{% url 'assignment_edit' assignment.pk %}" class="ut-btn ut-btn--outline ut-btn--sm">
+                            Edit<span class="visually-hidden"> {{ assignment.title }}</span>
+                        </a>
+                        <a href="{% url 'assignment_delete' assignment.pk %}" class="ut-link-danger">
+                            Delete<span class="visually-hidden"> {{ assignment.title }}</span>
+                        </a>
+                    </div>
+                </td>
 
-        </div>
-    </div>
-
-    {% empty %}
-
-    <div class="col-12">
-        <div class="empty-state">
-            <h4>No assignments yet</h4>
-            <p>Create an assignment to track your deadlines.</p>
-
-            <a href="{% url 'assignment_add' %}" class="btn btn-primary">
-                Add Assignment
-            </a>
-        </div>
-    </div>
-
-    {% endfor %}
-
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+
+<p class="ut-table-note">Sorted by status, then by deadline.</p>
+{% else %}
+<div class="ut-empty">
+    <h2>No assignments yet</h2>
+    <p>Create an assignment to track your deadlines.</p>
+    <a href="{% url 'assignment_add' %}" class="ut-btn">Add assignment</a>
+</div>
+{% endif %}
 
 {% endblock %}
