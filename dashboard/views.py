@@ -1,13 +1,14 @@
 
 from datetime import timedelta
-from django.shortcuts import render
+
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
 from django.utils import timezone
 
-from courses.models import Course
 from assignments.models import Assignment
-from planner.models import StudySession
+from courses.models import Course
 from grades.utils import calculate_gpa
+from planner.models import StudySession
 
 
 @login_required

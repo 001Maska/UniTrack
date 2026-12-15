@@ -1,13 +1,13 @@
 
 from datetime import time, timedelta
 
-from django.test import TestCase
 from django.contrib.auth.models import User
+from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from courses.models import Course
 from assignments.models import Assignment
+from courses.models import Course
 from grades.models import Grade
 from planner.models import StudySession
 
