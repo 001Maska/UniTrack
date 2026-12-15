@@ -16,6 +16,9 @@ jobs:
     name: quality
     runs-on: ubuntu-latest
 
+    env:
+      DJANGO_SECRET_KEY: "ci-only-placeholder-not-for-production-123456789"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
