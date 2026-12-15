@@ -1,9 +1,10 @@
 
-from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Sum
-from .models import Course
+from django.shortcuts import get_object_or_404, redirect, render
+
 from .forms import CourseForm
+from .models import Course
 
 
 @login_required

@@ -1,13 +1,13 @@
 
 from datetime import timedelta
 
-from django.test import TestCase
 from django.contrib.auth.models import User
+from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from courses.models import Course
 from assignments.models import Assignment
+from courses.models import Course
 
 
 class AssignmentSecurityTests(TestCase):

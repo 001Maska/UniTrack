@@ -1,9 +1,10 @@
 
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
 
 from courses.models import Course
+
 from .models import Grade
 from .utils import calculate_gpa
 

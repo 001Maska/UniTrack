@@ -1,7 +1,9 @@
 
 from django import forms
-from .models import StudySession
+
 from courses.models import Course
+
+from .models import StudySession
 
 
 class StudySessionForm(forms.ModelForm):
