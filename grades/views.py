@@ -25,7 +25,7 @@ def gpa_calculator(request):
             if letter == "":
                 Grade.objects.filter(course=course).delete()
 
-            elif letter in Grade.GRADE_POINTS:
+            elif letter in Grade.GRADE_POINT_MAP:
 
                 Grade.objects.update_or_create(
                     course=course,

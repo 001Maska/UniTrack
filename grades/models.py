@@ -18,7 +18,7 @@ class Grade(models.Model):
         ("FF", "FF"),
     ]
 
-    GRADE_POINTS = {
+    GRADE_POINT_MAP = {
         "AA": 4.0,
         "BA": 3.5,
         "BB": 3.0,
@@ -42,7 +42,7 @@ class Grade(models.Model):
 
     @property
     def grade_points(self):
-        return self.GRADE_POINTS[self.letter_grade]
+        return self.GRADE_POINT_MAP[self.letter_grade]
 
     @property
     def weighted_points(self):
