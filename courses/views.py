@@ -2,12 +2,14 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET
 
 from .forms import CourseForm
 from .models import Course
 
 
 @login_required
+@require_GET
 def course_list(request):
     user_courses = Course.objects.filter(user=request.user)
 
