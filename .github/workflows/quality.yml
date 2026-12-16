@@ -31,9 +31,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-          python -m pip install coverage ruff
+          python -m pip install --only-binary :all: pip==26.3.1
+          python -m pip install --only-binary :all: -r requirements.txt
+          python -m pip install --only-binary :all: coverage==7.18.0 ruff==0.17.7
 
       - name: Run Ruff linting
         run: python -m ruff check accounts courses assignments planner grades dashboard config
