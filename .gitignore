@@ -9,3 +9,18 @@ db.sqlite3-*
 
 .cd
 audit_evidence/
+
+# Test coverage
+.coverage
+htmlcov/
+
+# Performance testing
+db.performance.sqlite3
+db.performance.sqlite3-*
+performance/results*.csv
+performance/authenticated_results*.csv
+performance/report.html
+performance/authenticated_report.html
+
+# Allow environment template
+!.env.example
