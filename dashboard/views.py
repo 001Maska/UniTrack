@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
+from django.views.decorators.http import require_GET
 
 from assignments.models import Assignment
 from courses.models import Course
@@ -12,6 +13,7 @@ from planner.models import StudySession
 
 
 @login_required
+@require_GET
 def home(request):
 
     today = timezone.localdate()
